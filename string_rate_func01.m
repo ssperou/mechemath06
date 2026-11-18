@@ -28,18 +28,37 @@ function dVdt = string_rate_func01(t,V,string_params)
     dUfdt = dUfdt_func(t);
     
 
+    % boundary conditions
+    
+
     %compute acceleration
     mi = M/n; %mass of one ball
     I = eye(n); %identity matrix
     MI = mi*I; %convert to matrix
     K = Tf/dx; %k value
-    X = circshift(I, [1,0]) -2*I + circshift(I, [0,1]); %goes around the matrix in sequential order (I think)
+    
+    %goes around the matrix in sequential order (I think)
+    X = circshift(I, [1,0]) -2*I + circshift(I, [0,1]); 
+    
+    % disconnect first and last mass from each other
+    X(end,1) = 0;
+    X(1,end) = 0;
+
     XU = X * U;
     XUd = X*dUdt;
-    B = -K*XU; %Full expression
+
+    % actuator position and velocity
+    Bu = zeros(n,1);
+    Bu_dt = zeros(n,1);
+    Bu(end) = Uf;
+    Bu_dt(end) = dUfdt;
+
+    B = (Tf/dx)*(XU+Bu); %Full expression
     b = c/dx;
-    C = b *XUd;
-    d2Udt2 = (B + C)\MI;
+    C = b *(XUd + Bu_dt);
+
+    % solve for MIU** = B+C, so 
+    d2Udt2 = MI\(B + C);
 
     %assemble state derivative
     dVdt = [dUdt;d2Udt2];
