@@ -20,8 +20,6 @@ function dVdt = string_rate_func01(t,V,string_params)
     L = string_params.L; %length of string
     c = string_params.c; %damping coefficient
     dx = string_params.dx; %horizontal spacing between masses
-
-    M_tot = M*n; % total mass
     
     %unpack state variable
     U = V(1:n);
@@ -31,9 +29,17 @@ function dVdt = string_rate_func01(t,V,string_params)
     
 
     %compute acceleration
-    for i = 1:length(dUfdt)
-        d2Udt2 = (n/M_tot) * ((Tf/dx)*(U(i-1)-2*U(i)+U(i-1)) + (c/dx)*(dUdt(i-1)-2*U(i)+U(i+1)));
-    end
+    mi = M/n; %mass of one ball
+    I = eye(n); %identity matrix
+    MI = mi*I; %convert to matrix
+    K = Tf/dx; %k value
+    X = circshift(I, [1,0]) -2*I + circshift(I, [0,1]); %goes around the matrix in sequential order (I think)
+    XU = X * U;
+    XUd = X*dUdt;
+    B = -K*XU; %Full expression
+    b = c/dx;
+    C = b *XUd;
+    d2Udt2 = (B + C)\MI;
 
     %assemble state derivative
     dVdt = [dUdt;d2Udt2];
