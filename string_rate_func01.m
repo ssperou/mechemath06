@@ -21,14 +21,19 @@ function dVdt = string_rate_func01(t,V,string_params)
     c = string_params.c; %damping coefficient
     dx = string_params.dx; %horizontal spacing between masses
 
+    M_tot = M*n; % total mass
+    
     %unpack state variable
     U = V(1:n);
     dUdt = V((n+1):(2*n));
     Uf = Uf_func(t);
     dUfdt = dUfdt_func(t);
+    
 
     %compute acceleration
-    d2Udt2 = %your code here (may take several lines)
+    for i = 1:length(dUfdt)
+        d2Udt2 = (n/M_tot) * ((Tf/dx)*(U(i-1)-2*U(i)+U(i-1)) + (c/dx)*(dUdt(i-1)-2*U(i)+U(i+1)));
+    end
 
     %assemble state derivative
     dVdt = [dUdt;d2Udt2];
