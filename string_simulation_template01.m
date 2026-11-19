@@ -5,13 +5,13 @@ function string_simulation_template01(vidflag)
     end
     num_masses = 4;
     total_mass = 10;
-    tension_force = 5;
+    tension_force = 2;
     string_length = 20;
-    damping_coeff = 0.1;
+    damping_coeff = 0.01;
 
     dx = string_length/(num_masses+1);
 
-    amplitude_Uf = 0.1;
+    amplitude_Uf = 1;
     omega_Uf = 0.1;
 
     %list of x points (including the two endpoints)
@@ -42,7 +42,16 @@ function string_simulation_template01(vidflag)
     tspan = [0 500];
 
     % run the integration
-    [tlist,Vlist] = ode45(my_rate_func, tspan, V0);
+    [tlist,Vlist] = ode45(my_rate_func, tspan, V0)
+   
+
+    % Modal calcs
+    [M_mat,K_mat] = construct_2nd_order_matrices(tlist, Vlist,string_params);
+    [Ur_mat,lambda_mat] = eig(K_mat,-M_mat);
+    lambda_mat = sqrt(lambda_mat);
+    mode1 = Vlist(1) + omega_Uf * Ur_mat(1, 1) * cos(lambda_mat(1, 1) * tlist);
+    mode2 = Vlist(2) + omega_Uf * Ur_mat(2, 1) * cos(lambda_mat(2, 2) * tlist);
+    mode3 = Vlist(3) + omega_Uf * Ur_mat(3, 1) * cos(lambda_mat(3, 3) * tlist);
 
     % extract displacement from Vlist
     % Vlist is [u1 u2 u3... u1* u2* u3*]
@@ -79,11 +88,13 @@ function string_simulation_template01(vidflag)
    
     for j = 1:length(tlist)
         
+        
         % extract displacement of masses
         U = Ulist(:,j);
         
         % displacement of actuator
-        Uf = Uf_func(tlist(j));
+        % Uf = Uf_func(tlist(j));
+        Uf = mode3(j);
 
         % draw strings
         update_string_plot(string_plot_struct,xlist,U,Uf);

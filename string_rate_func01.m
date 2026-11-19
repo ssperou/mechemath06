@@ -11,6 +11,8 @@
 % string_params.L: %length of string
 % string_params.c: %damping coefficient
 % string_params.dx: %horizontal spacing between masses
+% X = Q matrix
+% MI = M matrix
 function dVdt = string_rate_func01(t,V,string_params)
     n = string_params.n; %number of masses
     M = string_params.M; %total mass attached to the string
@@ -38,7 +40,7 @@ function dVdt = string_rate_func01(t,V,string_params)
     K = Tf/dx; %k value
     
     %goes around the matrix in sequential order (I think)
-    X = circshift(I, [1,0]) -2*I + circshift(I, [0,1]); 
+    X = circshift(I, [1,0]) -2*I + circshift(I, [0,1]) 
     
     % disconnect first and last mass from each other
     X(end,1) = 0;
