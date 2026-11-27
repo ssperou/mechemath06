@@ -12,7 +12,7 @@ function string_simulation_template01(vidflag)
     dx = string_length/(num_masses+1);
 
     amplitude_Uf = 1;
-    omega_Uf = 0.1;
+    
 
     %list of x points (including the two endpoints)
     xlist = linspace(0,string_length,num_masses+2);
@@ -42,22 +42,25 @@ function string_simulation_template01(vidflag)
     tspan = [0 500];
 
     % run the integration
-    [tlist,Vlist] = ode45(my_rate_func, tspan, V0)
+    [tlist,Vlist] = ode45(my_rate_func, tspan, V0);
    
 
     % Modal calcs
-    [M_mat,K_mat] = construct_2nd_order_matrices(tlist, Vlist,string_params);
-    [Ur_mat,lambda_mat] = eig(K_mat,-M_mat);
-    lambda_mat = sqrt(lambda_mat);
-    mode1 = Vlist(1) + omega_Uf * Ur_mat(1, 1) * cos(lambda_mat(1, 1) * tlist);
-    mode2 = Vlist(2) + omega_Uf * Ur_mat(2, 1) * cos(lambda_mat(2, 2) * tlist);
-    mode3 = Vlist(3) + omega_Uf * Ur_mat(3, 1) * cos(lambda_mat(3, 3) * tlist);
+    [M_mat,K_mat] = construct_2nd_order_matrices(string_params);
+    [Ur_mat,lambda_mat] = eig(K_mat,M_mat)
+    omega_n = sqrt(diag(lambda_mat));
+    [omega_n,i] = sort(omega_n);
+    Ur_mat = Ur_mat(:,i);
+
+    % mode1 = Vlist(1) + omega_Uf * Ur_mat(:, 1) * cos(omega_n(1) * tlist);
+    % mode2 = Vlist(2) + omega_Uf * Ur_mat(:, 2) * cos(omega_n(2) * tlist);
+    % mode3 = Vlist(3) + omega_Uf * Ur_mat(:, 3) * cos(omega_n(3) * tlist);
 
     % extract displacement from Vlist
     % Vlist is [u1 u2 u3... u1* u2* u3*]
     Ulist = Vlist(:,1:num_masses)'; % make vertical
     
-    
+    omega_Uf = omega_n(1);
 
     %your code to generate an animation of the system
     % save as video if vidflag true
@@ -94,7 +97,7 @@ function string_simulation_template01(vidflag)
         
         % displacement of actuator
         % Uf = Uf_func(tlist(j));
-        Uf = mode3(j);
+        Uf = Uf_func(tlist(j));
 
         % draw strings
         update_string_plot(string_plot_struct,xlist,U,Uf);

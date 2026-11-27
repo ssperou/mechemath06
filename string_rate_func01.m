@@ -40,14 +40,17 @@ function dVdt = string_rate_func01(t,V,string_params)
     K = Tf/dx; %k value
     
     %goes around the matrix in sequential order (I think)
-    X = circshift(I, [1,0]) -2*I + circshift(I, [0,1]) 
+    Q = circshift(I, [1,0]) -2*I + circshift(I, [0,1]) 
     
     % disconnect first and last mass from each other
-    X(end,1) = 0;
-    X(1,end) = 0;
+    Q(1,end) = Q(1,end)-1;
+    Q(end,1) = Q(end,1)-1;
 
-    XU = X * U;
-    XUd = X*dUdt;
+    % Q(end,1) = 0;
+    % Q(1,end) = 0;
+
+    XU = Q * U;
+    XUd = Q*dUdt;
 
     % actuator position and velocity
     Bu = zeros(n,1);
@@ -56,11 +59,11 @@ function dVdt = string_rate_func01(t,V,string_params)
     Bu_dt(end) = dUfdt;
 
     B = (Tf/dx)*(XU+Bu); %Full expression
-    b = c/dx;
-    C = b *(XUd + Bu_dt);
+    C = c/dx *(XUd + Bu_dt);
+    denom = B + C;
 
     % solve for MIU** = B+C, so 
-    d2Udt2 = MI\(B + C);
+    d2Udt2 = MI\denom;
 
     %assemble state derivative
     dVdt = [dUdt;d2Udt2];
