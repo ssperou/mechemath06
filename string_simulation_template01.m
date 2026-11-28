@@ -1,13 +1,14 @@
-function string_simulation_template01(vidflag)
+function string_simulation_template01(vidflag,mode_num)
     % saves animation if vidflag is true, 1
     arguments
         vidflag (1,:) double = 0;
+        mode_num (1,:) double = 4;
     end
     num_masses = 4;
     total_mass = 10;
     tension_force = 2;
     string_length = 20;
-    damping_coeff = 0.01;
+    damping_coeff = 0.1;
 
     dx = string_length/(num_masses+1);
 
@@ -17,8 +18,17 @@ function string_simulation_template01(vidflag)
     %list of x points (including the two endpoints)
     xlist = linspace(0,string_length,num_masses+2);
 
-    Uf_func = @(t_in) amplitude_Uf*cos(omega_Uf*t_in);
-    dUfdt_func = @(t_in) -omega_Uf*amplitude_Uf*sin(omega_Uf*t_in);
+    %choose mode shape to animate
+    % mode_num = 1;
+
+    %functions zero for initial struct
+    Uf_func = @(t_in) 0;
+    dUfdt_func = @(t_in) 0;
+
+
+
+    % Uf_func = @(t_in) amplitude_Uf*cos(omega_Uf*t_in);
+    % dUfdt_func = @(t_in) -omega_Uf*amplitude_Uf*sin(omega_Uf*t_in);
 
     %generate the struct
     string_params = struct();
@@ -30,6 +40,24 @@ function string_simulation_template01(vidflag)
     string_params.L = string_length;
     string_params.c = damping_coeff;
     string_params.dx = dx;
+    
+    %modal calcs
+    [M_mat,K_mat] = construct_2nd_order_matrices(string_params);
+    [Ur_mat,lambda_mat] = eig(K_mat,M_mat);
+    omega_n = sqrt(diag(lambda_mat));
+    [omega_n,i] = sort(omega_n);
+    Ur_mat = Ur_mat(:,i);
+
+    mode_shape = Ur_mat(:,mode_num);
+    omega_Uf = omega_n(mode_num);
+    
+
+    % forcing func calcs
+    Uf_func = @(t_in) amplitude_Uf*cos(omega_Uf*t_in);
+    dUfdt_func = @(t_in) -omega_Uf*amplitude_Uf*sin(omega_Uf*t_in);
+
+    string_params.Uf_func = Uf_func;
+    string_params.dUfdt_func = dUfdt_func;
 
     %load string_params into rate function
     my_rate_func = @(t_in,V_in) string_rate_func01(t_in,V_in,string_params);
@@ -43,24 +71,11 @@ function string_simulation_template01(vidflag)
 
     % run the integration
     [tlist,Vlist] = ode45(my_rate_func, tspan, V0);
-   
-
-    % Modal calcs
-    [M_mat,K_mat] = construct_2nd_order_matrices(string_params);
-    [Ur_mat,lambda_mat] = eig(K_mat,M_mat)
-    omega_n = sqrt(diag(lambda_mat));
-    [omega_n,i] = sort(omega_n);
-    Ur_mat = Ur_mat(:,i);
-
-    % mode1 = Vlist(1) + omega_Uf * Ur_mat(:, 1) * cos(omega_n(1) * tlist);
-    % mode2 = Vlist(2) + omega_Uf * Ur_mat(:, 2) * cos(omega_n(2) * tlist);
-    % mode3 = Vlist(3) + omega_Uf * Ur_mat(:, 3) * cos(omega_n(3) * tlist);
 
     % extract displacement from Vlist
     % Vlist is [u1 u2 u3... u1* u2* u3*]
     Ulist = Vlist(:,1:num_masses)'; % make vertical
-    
-    omega_Uf = omega_n(1);
+ 
 
     %your code to generate an animation of the system
     % save as video if vidflag true
@@ -73,30 +88,44 @@ function string_simulation_template01(vidflag)
         writerObj = VideoWriter(input_fname);
         open(writerObj); %must call open before writing any frames
     end
+    
 
     % initialize the current figure and save as object
     fig1 = figure(1);
     clf
 
-   
-    
     % forces the video to be high-quality
     set(fig1,'units','pixels','position',[0 0 1440 1080])
     
     % y axis max
     ydata = 5;
 
+    %%%%%% subplots of predicted mode shape vs animation
+    subplot(2,1,2) % bottom plot of predicted shape
+    mode_shape_plot = [0;mode_shape;0];
+
+    plot(xlist,mode_shape_plot,'r-o','LineWidth',2,'MarkerFaceColor','r', 'MarkerSize',12);
+    axis equal;
+    axis([xlist(1)-1,xlist(end)+1,-ydata,ydata]);
+    xlabel("$X$ Position (-)",Interpreter="latex");
+    ylabel("$Y$ Position (-)",Interpreter="latex");
+    title(sprintf('Predicted Mode Shape, Mode %d',mode_num),'Interpreter', 'latex','FontSize', 13);
+    set(gca,'TickLabelInterpreter','latex');
+    grid on;
+
+    subplot(2,1,1) % top plot of animation of string
+
     % initialize plot
     string_plot_struct = initialize_plot(xlist,ydata);
+    title(sprintf('Vibrating String Animation, Mode %d',mode_num),'Interpreter', 'latex','FontSize', 13);
+    fontsize(scale=2);
    
     for j = 1:length(tlist)
-        
         
         % extract displacement of masses
         U = Ulist(:,j);
         
         % displacement of actuator
-        % Uf = Uf_func(tlist(j));
         Uf = Uf_func(tlist(j));
 
         % draw strings
@@ -135,12 +164,13 @@ function string_plot_struct = initialize_plot(xdata, ydata)
                                 'MarkerFaceColor','k','MarkerSize',12);
    
     axis equal;
+    grid on;
     axis([xdata(1)-1,xdata(end)+1 -ydata,ydata]);
     xlabel("$X$ Position (-)", Interpreter="latex");
     ylabel("$Y$ Position (-)", Interpreter="latex");
     title("Vibrating String: Basic Animation", Interpreter="latex")
     set(gca,'TickLabelInterpreter','latex')
-    fontsize(scale=2);
+    
 
 end
 

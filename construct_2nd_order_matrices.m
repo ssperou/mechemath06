@@ -25,12 +25,12 @@ function [M_mat,K_mat] = construct_2nd_order_matrices(string_params)
     K = Tf/dx; %k value
     
     %goes around the matrix in sequential order (I think)
-    X = circshift(I, [1,0]) -2*I + circshift(I, [0,1]); 
+    Q = circshift(I, [1,0]) -2*I + circshift(I, [0,1]); 
     
     % disconnect first and last mass from each other
-    X(end,1) = X(1,end)-1;
-    X(1,end) = X(end,1)-1;
+    Q(1,end) = Q(1,end)-1;
+    Q(end,1) = Q(end,1)-1;
 
-    K_mat = -K*X;
+    K_mat = -K*Q;
  
 end
