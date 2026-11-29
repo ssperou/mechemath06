@@ -81,6 +81,7 @@ function string_simulation_template01(vidflag,mode_num)
     % save as video if vidflag true
     if vidflag
         mypath1 = 'C:\Users\ssperou\mechemath06\';
+        % C:\Users\sli2\OneDrive - Olin College of Engineering\MechE Math\mechemath06
         fname='mode1_animation.avi';
         input_fname = [mypath1, fname];
     
@@ -98,89 +99,3 @@ function string_simulation_template01(vidflag,mode_num)
     set(fig1,'units','pixels','position',[0 0 1440 1080])
     
     % y axis max
-    ydata = 5;
-
-    %%%%%% subplots of predicted mode shape vs animation
-    subplot(2,1,2) % bottom plot of predicted shape
-    mode_shape_plot = [0;mode_shape;0];
-
-    plot(xlist,mode_shape_plot,'r-o','LineWidth',2,'MarkerFaceColor','r', 'MarkerSize',12);
-    axis equal;
-    axis([xlist(1)-1,xlist(end)+1,-ydata,ydata]);
-    xlabel("$X$ Position (-)",Interpreter="latex");
-    ylabel("$Y$ Position (-)",Interpreter="latex");
-    title(sprintf('Predicted Mode Shape, Mode %d',mode_num),'Interpreter', 'latex','FontSize', 13);
-    set(gca,'TickLabelInterpreter','latex');
-    grid on;
-
-    subplot(2,1,1) % top plot of animation of string
-
-    % initialize plot
-    string_plot_struct = initialize_plot(xlist,ydata);
-    title(sprintf('Vibrating String Animation, Mode %d',mode_num),'Interpreter', 'latex','FontSize', 13);
-    fontsize(scale=2);
-   
-    for j = 1:length(tlist)
-        
-        % extract displacement of masses
-        U = Ulist(:,j);
-        
-        % displacement of actuator
-        Uf = Uf_func(tlist(j));
-
-        % draw strings
-        update_string_plot(string_plot_struct,xlist,U,Uf);
-
-        drawnow;
-
-        if vidflag
-            %capture a frame (what is currently plotted)
-            current_frame = getframe(fig1);
-            %write the frame to the video
-            writeVideo(writerObj,current_frame);
-            
-        end
-    end
-   
-    if vidflag
-        close(writerObj);
-    end
-
-
-end
-
-function string_plot_struct = initialize_plot(xdata, ydata)
-    string_plot_struct = struct();
-    dist = zeros(size(xdata));
-
-
-    % plot strings
-    string_plot_struct.strings = plot(xdata,dist,'k-','LineWidth',2);
-
-    hold on;
-
-    %plot masses
-    string_plot_struct.masses = plot(xdata(2:end-1),dist(2:end-1),'ko',...
-                                'MarkerFaceColor','k','MarkerSize',12);
-   
-    axis equal;
-    grid on;
-    axis([xdata(1)-1,xdata(end)+1 -ydata,ydata]);
-    xlabel("$X$ Position (-)", Interpreter="latex");
-    ylabel("$Y$ Position (-)", Interpreter="latex");
-    title("Vibrating String: Basic Animation", Interpreter="latex")
-    set(gca,'TickLabelInterpreter','latex')
-    
-
-end
-
-function update_string_plot(string_plot_struct,xdata,U,Uf)
-    % position of wall, masses, actuator/endpoint
-    checkpoints = [0; U; Uf];
-
-    % update strings
-    set(string_plot_struct.strings, 'xdata', xdata, 'ydata',checkpoints);
-
-    % update masses
-    set(string_plot_struct.masses, 'xdata', xdata(2:end-1), 'ydata', U);
-end
