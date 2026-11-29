@@ -1,18 +1,18 @@
 function string_simulation_template01(vidflag,mode_num)
     % saves animation if vidflag is true, 1
     arguments
-        vidflag (1,:) double = 0;
-        mode_num (1,:) double = 4;
+        vidflag (1,:) double = 1;
+        mode_num (1,:) double = 3;
     end
     num_masses = 4;
     total_mass = 10;
     tension_force = 2;
     string_length = 20;
-    damping_coeff = 0.1;
+    damping_coeff = 0.01;
 
     dx = string_length/(num_masses+1);
 
-    amplitude_Uf = 1;
+    amplitude_Uf = 0.5;
     
 
     %list of x points (including the two endpoints)
@@ -81,7 +81,7 @@ function string_simulation_template01(vidflag,mode_num)
     % save as video if vidflag true
     if vidflag
         mypath1 = 'C:\Users\ssperou\mechemath06\';
-        fname='balls_animation.avi';
+        fname='mode1_animation.avi';
         input_fname = [mypath1, fname];
     
         %create a videowriter, which will write frames to the animation file
