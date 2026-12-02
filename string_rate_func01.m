@@ -40,7 +40,7 @@ function dVdt = string_rate_func01(t,V,string_params)
     K = Tf/dx; %k value
     
     %goes around the matrix in sequential order (I think)
-    Q = circshift(I, [1,0]) -2*I + circshift(I, [0,1]) 
+    Q = circshift(I, [1,0]) -2*I + circshift(I, [0,1]);
     
     % disconnect first and last mass from each other
     Q(1,end) = Q(1,end)-1;
