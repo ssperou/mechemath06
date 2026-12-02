@@ -48,7 +48,7 @@ function string_simulation_gotscared(vidflag)
         string_params.dUfdt_func = dUfdt_func;
 
         my_rate_func = @(t_in,V_in) string_rate_func01(t_in,V_in,string_params)
-
+    
 
     %your code to generate an animation of the system
     % save as video if vidflag true
@@ -61,7 +61,7 @@ function string_simulation_gotscared(vidflag)
         writerObj = VideoWriter(input_fname);
         open(writerObj); %must call open before writing any frames
     end
-
+    end
     % initialize the current figure and save as object
     fig1 = figure(1);
     clf
