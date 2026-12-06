@@ -16,7 +16,7 @@ function wave_string_simulation(vidflag,mode_num)
     pulse_height = 0.5;
 
     %calc
-    wave_speed = sqrt(tension_force*string_length/total_mass);
+    wave_speed = sqrt(tension_force*string_length/total_mass); % aka c
     
     %choose mode shape to animate
     mode_num = 1;
@@ -24,15 +24,10 @@ function wave_string_simulation(vidflag,mode_num)
     %list of x points (including the two endpoints)
     xlist = linspace(0,string_length,num_masses+2);
 
-    %choose mode shape to animate
-    % mode_num = 1;
-
     %functions zero for initial struct
     Uf_func = @(t_in) triangle_pulse(t_in,pulse_width,pulse_height);
     dUfdt_func = @(t_in) triangle_pulse_derivative(t_in,pulse_width,pulse_height);
 
-    % Uf_func = @(t_in) amplitude_Uf*cos(omega_Uf*t_in);
-    % dUfdt_func = @(t_in) -omega_Uf*amplitude_Uf*sin(omega_Uf*t_in);
 
     %generate the struct
     string_params = struct();
@@ -48,7 +43,7 @@ function wave_string_simulation(vidflag,mode_num)
     %modal calcs
     [M_mat,K_mat] = construct_2nd_order_matrices(string_params);
     [Ur_mat,lambda_mat] = eig(K_mat,M_mat);
-    omega_n = sqrt(diag(lambda_mat));
+    omega_n = sqrt(diag(lambda_mat))
     [omega_n,i] = sort(omega_n);
     Ur_mat = Ur_mat(:,i);
 

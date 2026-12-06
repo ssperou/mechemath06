@@ -4,7 +4,7 @@ function string_simulation_template01(vidflag,mode_num)
         vidflag (1,:) double = 0;
         mode_num (1,:) double = 4;
     end
-    num_masses = 4;
+    num_masses = 100;
     total_mass = 10;
     tension_force = 2;
     string_length = 20;
@@ -44,7 +44,7 @@ function string_simulation_template01(vidflag,mode_num)
     %modal calcs
     [M_mat,K_mat] = construct_2nd_order_matrices(string_params);
     [Ur_mat,lambda_mat] = eig(K_mat,M_mat);
-    omega_n = sqrt(diag(lambda_mat));
+    omega_n = sqrt(diag(lambda_mat))
     [omega_n,i] = sort(omega_n);
     Ur_mat = Ur_mat(:,i);
 
