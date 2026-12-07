@@ -25,7 +25,7 @@ function mode_comparison()
     % calcs for discrete
     for i = 1:length(masses_compare)
         subplot(2,2,i)
-        plot(x,Xn_cont,'k-','LineWidth',5,'DisplayName','Continuous mode shape');
+        plot(x,Xn_cont,'k-','LineWidth',6,'DisplayName','Continuous mode shape');
         %modal calcs
         num_masses = masses_compare(i);
 
@@ -58,12 +58,12 @@ function mode_comparison()
         end
         mode_shape_plot = [0;mode_shape;0];
         hold on;
-        plot(xdiscrete,mode_shape_plot,'m-o','LineWidth',2,'MarkerSize',3,'DisplayName',sprintf('Discrete mode shape'));
+        plot(xdiscrete,mode_shape_plot,'r-o','LineWidth',2,'MarkerSize',3,'DisplayName',sprintf('Discrete mode shape'));
         grid on;
         axis([xdiscrete(1)-1,xdiscrete(end)+1,-2,2]);
         xlabel("$X$ Position (-)",Interpreter="latex");
         ylabel("$Y$ Position (-)",Interpreter="latex");
-        title(sprintf('Mode Shape: %d Masses',num_masses),'Interpreter','latex','FontSize',15);
+        title(sprintf('%d Masses',num_masses),'Interpreter','latex','FontSize',15);
         legend('Interpreter','latex','FontSize',10);
 
         set(gca,'TickLabelInterpreter','latex','FontSize',12);

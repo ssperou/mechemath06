@@ -36,9 +36,9 @@ function approx_error()
     end
     semilogy(1:num_masses, error, '.', 'MarkerSize',9);
     grid on;
-    xlabel("Number of Masses",Interpreter="latex");
-    ylabel("Error",Interpreter="latex");
-    legend('Interpreter','latex','FontSize',10);
+    xlabel("Number of Masses (-)",Interpreter="latex");
+    ylabel("Error (-)",Interpreter="latex");
+    legend('$|\omega_{n_{discrete}} - \omega_{n_{continuous}}|$','Interpreter','latex','FontSize',15);
 
     set(gca,'TickLabelInterpreter','latex','FontSize',12);
     title('Approximation Error for Mode Shape Frequency','Interpreter','latex','FontSize',20);
