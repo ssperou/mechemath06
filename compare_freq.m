@@ -3,7 +3,7 @@ function compare_freq()
     max_nmass = 500;
     mode_num = 1;
     error = zeros(1, max_nmass);
-    mass_list = [5, 50, 100, 200, 250, 500];
+    mass_list = [1:1:100];
     
     wn_disc = zeros(1, length(mass_list));
     wn_cont = zeros(1, length(mass_list));
@@ -39,19 +39,19 @@ function compare_freq()
         
     end
 
-    error = abs(wn_disc - wn_cont);
+    %error = abs(wn_disc - wn_cont);
     %figure(1);
-    %semilogy(mass_list, error, '.', 'MarkerSize',9);
-    figure(1);
+    %semilogy(mass_list, error, 'b.', 'MarkerSize',9);
+    figure(2);
     plot(mass_list,wn_disc, 'r.-', 'DisplayName','Discrete Freq.', 'MarkerSize',15)
     hold on;
     grid on;
     plot(mass_list, wn_cont, 'b.-', 'DisplayName','Continuous Freq.','MarkerSize',15)
-    xlabel("Mode Shape Index (-)",Interpreter="latex");
+    xlabel("No. of Masses (-)",Interpreter="latex");
     ylabel("Frequency, $w_n$ (-)",Interpreter="latex");
     legend('location','best','Interpreter','latex','FontSize',14);
 
     set(gca,'TickLabelInterpreter','latex','FontSize',12);
-    title(sprintf(('Continuous vs. Discrete Frequency Comparison, %d Masses'),max_nmass),'Interpreter','latex','FontSize',20);
-   
+    title(sprintf(('Continuous vs. Discrete Frequency Comparison'),max_nmass),'Interpreter','latex','FontSize',20);
+    hold off;
 end 
