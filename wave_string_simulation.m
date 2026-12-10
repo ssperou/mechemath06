@@ -7,7 +7,7 @@ function wave_string_simulation(vidflag,mode_num)
     num_masses = 200;
     total_mass = 10;
     tension_force = 2;
-    string_length = 20;
+    string_length = 20; %20
     damping_coeff = 0.0001;
     dx = string_length/(num_masses+1);
     % amplitude_Uf = 0.5;
@@ -121,6 +121,9 @@ function wave_string_simulation(vidflag,mode_num)
     string_plot_struct = initialize_plot(xlist,ydata);
     title('Traveling Wave Animation','Interpreter','latex','FontSize',13);
     fontsize(scale=2);
+
+    % initialize theoretical pulse tracking line
+    track_line = xline(string_length,'r--','LineWidth',2);
    
     for j = 1:length(tlist)
         
@@ -144,6 +147,7 @@ function wave_string_simulation(vidflag,mode_num)
         end
 
         % update tracking line
+        track_line.Value = x_track;
         
         title(sprintf('Traveling Wave Animation: t = %.2f s',tlist(j)),'Interpreter','latex','FontSize',13);
         drawnow;
