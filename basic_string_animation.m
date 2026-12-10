@@ -3,16 +3,17 @@ function basic_string_animation(vidflag)
     arguments
         vidflag (1,:) double = 0;
     end
+    
     num_masses = 4;
-    total_mass = 200;
+    total_mass = 10;
     tension_force = 2;
     string_length = 20;
-    damping_coeff = 0.01;
+    damping_coeff = 1;
 
     dx = string_length/(num_masses+1);
 
-    amplitude_Uf = 0.1;
-    omega_Uf = 0.1;
+    amplitude_Uf = 0.5;
+    omega_Uf = 0.5257;
 
     %list of x points (including the two endpoints)
     xlist = linspace(0,string_length,num_masses+2);
@@ -53,8 +54,8 @@ function basic_string_animation(vidflag)
     %your code to generate an animation of the system
     % save as video if vidflag true
     if vidflag
-        mypath1 = 'C:\Users\ssperou\mechemath06\';
-        fname='balls_animation.avi';
+        mypath1 = 'C:\Users\ssperou\OneDrive - Olin College of Engineering\1. FA26\MechE Math';
+        fname='basic_animation_stringvib.avi';
         input_fname = [mypath1, fname];
     
         %create a videowriter, which will write frames to the animation file
@@ -72,7 +73,7 @@ function basic_string_animation(vidflag)
     set(fig1,'units','pixels','position',[0 0 1440 1080])
     
     % y axis max
-    ydata = 5;
+    ydata = 3;
 
     % initialize plot
     string_plot_struct = initialize_plot(xlist,ydata);

@@ -1,10 +1,10 @@
 function string_simulation_template01(vidflag,mode_num)
     % saves animation if vidflag is true, 1
     arguments
-        vidflag (1,:) double = 0;
-        mode_num (1,:) double = 4;
+        vidflag (1,:) double = 1;
+        mode_num (1,:) double = 1;
     end
-    num_masses = 100;
+    num_masses = 4;
     total_mass = 10;
     tension_force = 2;
     string_length = 20;
@@ -108,8 +108,9 @@ function string_simulation_template01(vidflag,mode_num)
     plot(xlist,mode_shape_plot,'r-o','LineWidth',2,'MarkerFaceColor','r', 'MarkerSize',0.5);
     idx = [2,3,4,5];
     plot(xlist(idx),mode_shape_plot(idx),'o','MarkerSize',12,'MarkerFaceColor','r','MarkerEdgeColor','r')
-    axis equal;
-    axis([xlist(1)-1,xlist(end)+1,-ydata,ydata]);
+
+    axis([xlist(1)-1,xlist(end)+1,-1,1]);
+    pbaspect([3.0289 1 2])
     xlabel("$X$ Position (-)",Interpreter="latex");
     ylabel("$Y$ Position (-)",Interpreter="latex");
     title(sprintf('Predicted Mode Shape, Mode %d',mode_num),'Interpreter', 'latex','FontSize', 13);
@@ -166,9 +167,10 @@ function string_plot_struct = initialize_plot(xdata, ydata)
     string_plot_struct.masses = plot(xdata(2:end-1),dist(2:end-1),'ko',...
                                 'MarkerFaceColor','k','MarkerSize',12);
    
-    axis equal;
+    
     grid on;
     axis([xdata(1)-1,xdata(end)+1 -ydata,ydata]);
+    pbaspect([3.0289 1 2])
     xlabel("$X$ Position (-)", Interpreter="latex");
     ylabel("$Y$ Position (-)", Interpreter="latex");
     title("Vibrating String: Basic Animation", Interpreter="latex")

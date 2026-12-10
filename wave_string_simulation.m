@@ -1,19 +1,19 @@
 function wave_string_simulation(vidflag,mode_num)
     % saves animation if vidflag is true, 1
     arguments
-        vidflag (1,1) double = 0;
+        vidflag (1,1) double = 1;
         mode_num (1,:) double = 4;
     end
     num_masses = 200;
     total_mass = 10;
     tension_force = 2;
-    string_length = 20; %20
-    damping_coeff = 0.0001;
+    string_length = 2; %20
+    damping_coeff = 0.001;
     dx = string_length/(num_masses+1);
     % amplitude_Uf = 0.5;
     % pulse params
-    pulse_width = 0.2;
-    pulse_height = 0.5;
+    pulse_width = 0.8;
+    pulse_height = 0.8;
 
     %calc
     wave_speed = sqrt(tension_force*string_length/total_mass); % aka c
@@ -43,7 +43,7 @@ function wave_string_simulation(vidflag,mode_num)
     %modal calcs
     [M_mat,K_mat] = construct_2nd_order_matrices(string_params);
     [Ur_mat,lambda_mat] = eig(K_mat,M_mat);
-    omega_n = sqrt(diag(lambda_mat))
+    omega_n = sqrt(diag(lambda_mat));
     [omega_n,i] = sort(omega_n);
     Ur_mat = Ur_mat(:,i);
 
@@ -64,7 +64,7 @@ function wave_string_simulation(vidflag,mode_num)
     dUdt0 = zeros(num_masses,1);
     V0 = [U0;dUdt0];
     
-    t_end = 2.5*string_length/wave_speed;
+    t_end = 8*string_length/wave_speed;
     tspan = linspace(0,t_end,150);
 
     % run the integration
@@ -78,10 +78,10 @@ function wave_string_simulation(vidflag,mode_num)
     %your code to generate an animation of the system
     % save as video if vidflag true
     if vidflag
-        mypath1 = 'C:\Users\sli2\OneDrive - Olin College of Engineering\MechE Math\mechemath06';
+        mypath1 = 'C:\Users\ssperou\OneDrive - Olin College of Engineering\1. FA26';
         % C:\Users\sli2\OneDrive - Olin College of Engineering\MechE Math\mechemath06
         % C:\Users\ssperou\OneDrive - Olin College of Engineering\1. FA26\MechE Math\Assignment 06
-        fname = sprintf('wave_mode%d_animation.avi', mode_num);
+        fname = 'wave_mode_animation.avi';
         input_fname = [mypath1, fname];
     
         %create a videowriter, which will write frames to the animation file
@@ -98,7 +98,7 @@ function wave_string_simulation(vidflag,mode_num)
     set(fig1,'units','pixels','position',[0 0 1440 1080]);
     
     % y axis max
-    ydata = 1;
+    ydata = 0.8;
 
     % %%%%%% subplots of predicted mode shape vs animation
     % subplot(2,1,2) % bottom plot of predicted shape
@@ -119,12 +119,12 @@ function wave_string_simulation(vidflag,mode_num)
 
     % initialize plot
     string_plot_struct = initialize_plot(xlist,ydata);
-    title('Traveling Wave Animation','Interpreter','latex','FontSize',13);
+    % title('Traveling Wave Animation','Interpreter','latex','FontSize',20);
     fontsize(scale=2);
 
     % initialize theoretical pulse tracking line
     track_line = xline(string_length,'r--','LineWidth',2);
-   
+    length(tlist)
     for j = 1:length(tlist)
         
         % extract displacement of masses
@@ -149,7 +149,7 @@ function wave_string_simulation(vidflag,mode_num)
         % update tracking line
         track_line.Value = x_track;
         
-        title(sprintf('Traveling Wave Animation: t = %.2f s',tlist(j)),'Interpreter','latex','FontSize',13);
+        title(sprintf('Traveling Wave Animation: t = %.2f s',tlist(j)),'Interpreter','latex','FontSize',25);
         drawnow;
 
         if vidflag
@@ -184,7 +184,8 @@ function string_plot_struct = initialize_plot(xdata, ydata)
    
     axis equal;
     grid on;
-    axis([xdata(1)-1,xdata(end)+1 -ydata,ydata]);
+    %axis([xdata(1)-1,xdata(end)+1 -ydata,ydata]);
+    axis([0, 2, -ydata,ydata]);
     xlabel("$X$ Position (-)", Interpreter="latex");
     ylabel("$Y$ Position (-)", Interpreter="latex");
     title("Vibrating String: Basic Animation", Interpreter="latex")
